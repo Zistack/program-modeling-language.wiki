@@ -1,0 +1,33 @@
+== Background ==
+
+=== What _is_ specialization? ===
+
+Specialization is the provision of any information regarding the size or contents of any datastructure, enumeration type, or polymorphic type.
+By extension, match expressions that specifically enumerate specific cases are also specialized information.
+
+=== Why does specialization pose a problem? ===
+
+When the programmer provides such information, they are specifying a specific algebra.
+Unfortunately, that algebra is only given to the compiler through exhaustive enumeration of examples.
+The structure of that algebra is buried within that enumeration.
+Because of this obfuscation, a compiler attempting to reason about specialized information embedded directly into the programming language typically ends up having to reason about the entailment of somewhat arbitrary logical expressions in terms of these specialized variables.
+This can make easy problems needlessly expensive for a compiler to solve.
+
+== The Solution ==
+
+As this is a problem of obfuscation, the solution is to foce the information to be presented in a non-obfuscated manner.
+The main culprits here are the match expressions and other language features that serve an overlapping purpose.
+Instead of match expressions, we instead provide tools for describing the structure of these algebras by treating all datastructures, enums, and polymorphic types like entities with an unknown size and unknown contents.
+The specific size/contents information can be provided as annotations on top of the data structures, but the fundamental reasoning about the specified algebra is now structural in nature, rather than based on examples.
+
+In practice, this looks like...
+
+<!--
+More or less copy over the primitives over datastructures to enums.
+I have to think a bit more about what this means for polymorphic types.
+-->
+
+<!--
+Ultimately, this ends up implying constraints over the choice of language features.
+I need to recall those discussions before I can properly present them.
+-->
