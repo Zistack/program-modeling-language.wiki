@@ -1,6 +1,6 @@
 == Background ==
 
-=== What _is_ specialization? ===
+=== What ''is'' specialization? ===
 
 Specialization is the provision of any information regarding the size or contents of any datastructure, enumeration type, or polymorphic type.
 By extension, match expressions that specifically enumerate specific cases are also specialized information.
@@ -15,7 +15,7 @@ This can make easy problems needlessly expensive for a compiler to solve.
 
 == The Solution ==
 
-As this is a problem of obfuscation, the solution is to foce the information to be presented in a non-obfuscated manner.
+As this is a problem of obfuscation, the solution is to force the information to be presented in a non-obfuscated manner.
 The main culprits here are the match expressions and other language features that serve an overlapping purpose.
 Instead of match expressions, we instead provide tools for describing the structure of these algebras by treating all datastructures, enums, and polymorphic types like entities with an unknown size and unknown contents.
 The specific size/contents information can be provided as annotations on top of the data structures, but the fundamental reasoning about the specified algebra is now structural in nature, rather than based on examples.
