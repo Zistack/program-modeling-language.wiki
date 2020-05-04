@@ -1,0 +1,63 @@
+== The Degrees of Freedom of Data ==
+
+The purpose of datastructure types is to describe sets of values that have
+meaning and 'structure', where that structure grants the ability to describe
+subsets of the overall set described by the type.  This structure can be
+recursive, which allows for the description of recursively more restrictive
+subsets of data values provided previous restrictions on the set of values.
+
+In practice, datastructure types are much like generative grammars.  In a
+grammar, one is periodically given a choice as to what expansion step to take
+next.  Each choice point offers a degree of freedom in selecting which subset of
+values are important to a given portion of a computation.
+
+The structure of computation is, in a significant part, defined/constrained by
+the structure of the degrees of freedom in the datastructure types that the
+computation relates.  When we establish a mapping between values in different
+datastructure types, we're establishing mappings between the choices taken
+within their generative grammar interpretations.  In a sense, computation allows
+us to combine multiple generative grammers into one generative grammar, where
+the choices taken in the component grammars are not independent of each other.
+This composite generative grammar generates computation traces.
+
+=== Overlapping Purpose ===
+
+Two primitives that describe the structure of state have overlapping purpose if,
+for some computation/relation (mapping between input/output states), it is
+possible to construct the computation using either one feature or the other.
+Ultimately, this means that the language features encode degrees of freedom that
+have similar structure, even though the interpretations of the language features
+are different.
+
+==== The Combinatoric Explosion of Representations ====
+
+When we have a language that contains features with overlapping purpose, there
+is an explosion of representations that can be hard to reconcile with each
+other.  Unless there is an identity established between the offending features
+that allows for computations to be translated down into a normal set of features
+that all mutually do not have overlapping purpose with each other, the process
+of checking for expression equivalence will require a mapping to be established
+between the degrees of freedom in one computation and the degrees of freedom in
+the other.  Establishing this mapping is almost guaranteed to be unnecessarily
+expensive.  Avoid this by maintaining a core set of language features which do
+not overlap purposes.
+
+=== The Self-Interpreting Ability of Strongly-Normalizing Languages and Its Consequences ===
+
+It is worth noting that avoiding overlapping purpose in language design does not
+eliminate all variability in the way one may represent a computation.  Because
+strongly-normalizing languages can self-interpret, the programmer can
+necessarily bury their computation in layers of obfuscation by rebuilding
+language primitives from the source language (or any other strongly-normalizing
+language, for that matter) and then composing those constructed 'primitives' to
+describe the desired computation.
+
+=== The Reduction ===
+
+The key observation to defeating the self-interpreting ability of
+strongly-normalizing languages is that, when constructing an embedded language
+feature and using it, many degrees of freedom will be added which are not used
+in the actual computation.  As long as we can project a computation down to one
+whose intermediate states contain the minimal subset of degrees of freedom
+required to maintain the mapping between the input/output states, we can
+completely remove this dimension of obfuscation.
