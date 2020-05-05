@@ -1,0 +1,104 @@
+== Indirect Representation ==
+
+As it turns out, the biggest constraints for solving this problem come from one of the other challenges.
+There are two ways in which we can accidentally introduce multiple ways for the same piece of information to be represented in the language.
+One is the obvious tactic of describing the shape of a data structure separately from how that shape is implied by the code that generates it.
+For this reason, we rely on the structure of the relationships between different datastructures to constrain the shape of individual datastructures.
+The other is more subtle, and is more fundamentally derived from the concept of memory itself.
+
+=== What Is a Structure Member, Anyways? ===
+
+Let's consider a typical depth-first-search algorithm.
+
+ <nowiki>
+ struct Node
+ {
+ 	std::unordered_set <std::reference_wrapper <Node>> edges;
+ 	bool visited;
+ };
+
+ // Note, this function assumes that node . visited == false for all nodes
+ // before you call it from another function.
+ void
+ dfs (Node & node)
+ {
+ 	if (node . visited) return;
+
+ 	node . visited = true;
+
+ 	// Do a thing before recursing
+
+ 	for (Node & next_node : node -> edges) dfs (next_node);
+
+ 	// Do a thing after recursing
+ }
+ </nowiki>
+
+Pretty strightforward.
+You were probably taught this algorithm in your first algorithms class in college.
+
+What's interesting here is the use of the `visited` field.
+In this case, only one depth-first-search can be running on the graph at a time, or else the use of the `visited` field will conflict between multiple searches.
+For that reason, the following form is typically preferred in a production setting.
+
+ <nowiki>
+ struct Node
+ {
+ 	std::unordered_set <std::reference_wrapper <Node>> edges;
+ }
+
+ // The use of the rvalue reference is a dirty trick to combine reference
+ // semantics with a default argument.  This is all just so that the user of 
+ // this function can just call dfs (node) and still have a map created for 
+ // them that is shared by all recursive calls of the search function while 
+ // keeping the definition of the search down to a single function.
+ void
+ dfs (Node & node, std::unordered_set <Node *> && visited = {})
+ {
+ 	// For those unfamilar with the C++ STL, this statement inserts the node
+ 	// into the set if it is not present, and returns if the node was already
+ 	// in the set.
+ 	if (! visited . insert (& node) . second) return;
+
+ 	// Do a thing before recursing
+
+ 	// The std::move () here is a consquence of the dirty trick above.
+ 	for (Node & next_node : node -> edges) dfs (next_node, std::move (visited));
+
+ 	// Do a thing after recursing
+ }
+ </nowiki>
+
+Here, we have replaced a field in the node structure with a map in the search algorithm.
+The algorithm is fundamentally the same, but now multiple searches can be run at the same time over the graph, and there's no need to reset any field values between searches.
+
+What is significant here, is the fact that we ''can'' replace a field in a structure with a map. This means fields in structures and maps serve an overlapping purpose in programs.
+For this particular pair of features, the use of maps is strictly more flexible than the use of fields, since there cannot be a dynamic number of fields in a structure, but there can be a dynamic number of maps keyed on a structure.
+As such, it might be fair to say that structure members are really just maps.
+
+=== Avoiding Overlapping Purpose ===
+
+Because maps and structure members overlap in purpose, we have to pick one (or otherwise come up with some feature which subsumes both).
+In this case, we pick maps.
+They're strictly more capable than structure members in terms of their ability to associate 'structures' with values.
+Really, 'structures' are now just entities.
+They only identify a piece of state within the program, but they do not contain any information of their own.
+
+This focus on maps forces us to shift our perspective on defining datastructures.
+Instead of focusing on the structure of an individual node, we now look at the entire datastructure as a whole, since that is the smallest unit over which a map may be defined.
+Some maps will relate elements of the datastructure to other elements of the datastructure.
+Some maps will relate elements of the datastructure to elements of other datastructures.
+Some maps will relate elements of the datastructure to other entire datastructures.
+
+== Taking Advantage of Strong-Normalization ==
+
+Instead of trying to describe the shape of a datastructure in terms of some shape description language, we can observe that the shape of a datastructure is defined by the computation that generates it.
+Similarly, we can observe that the shape that a datastructure needs to be in is defined by the computation that consumes it.
+Representing the shape of a datastructure in an additional way just adds redundant information and room for error.
+If we rely on the structure of the computation to constrain the shapes of datastructures then, in a sense, we do not actually care about the shapes of the datastructures themselves.
+We only care about the shapes of the computations that generate and consume them.
+
+There are still some cases where we care, however.
+Since we don't express computation in terms of an individual nodes, it is difficult to describe things that look like lists or total orders.
+Without the notion of an ordering to rely on, it is also difficult to express the DAG property.
+Some provision needs to be made to ensure that these things can be specified, possibly in the form of an explicit constraint primitive for the purpose of this specification.
